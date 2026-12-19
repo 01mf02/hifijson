@@ -127,13 +127,32 @@ fn numbers() -> Result<(), Error> {
 
     parses_to(b"0.1e2", num("0.1e2"))?;
     parses_to(b"-0.1e2", num("-0.1e2"))?;
+    parses_to(b"-0e-02", num("-0e-02"))?;
 
+    fails_with(b"042", Expect::Eof.into());
+    fails_with(b"-042", Expect::Eof.into());
     fails_with(b"-", num::Error::ExpectedDigit.into());
     fails_with(b"1.", num::Error::ExpectedDigit.into());
     fails_with(b"1e", num::Error::ExpectedDigit.into());
     fails_with(b"1e+", num::Error::ExpectedDigit.into());
     fails_with(b"1e-", num::Error::ExpectedDigit.into());
 
+    Ok(())
+}
+
+#[test]
+fn signed_digits() -> Result<(), Error> {
+    use num::{LexWrite, Num};
+
+    for s in ["042", "+042", "-042", "-0007.5e-02"] {
+        let mut lexer = SliceLexer::new(s.as_bytes());
+        let (number, _) = lexer.num_string_with(Num::signed_digits()).validated()?;
+        assert_eq!(number, s);
+
+        let mut lexer = IterLexer::new(iter_of_slice(s.as_bytes()));
+        let (number, _) = lexer.num_string_with(Num::signed_digits()).validated()?;
+        assert_eq!(number, s);
+    }
     Ok(())
 }
 

@@ -97,6 +97,11 @@ impl Num {
             (_, b'0'..=b'9') if !*zero || *dot || *exp => (),
             (b'0'..=b'9', b'.') if !*dot && !*exp => *dot = true,
             (b'0'..=b'9', b'e' | b'E') if !*exp => *exp = true,
+            // In signed_digits(), either leading sign allows any sequence of digits.
+            (b'e', b'+' | b'-') if !*exp => {
+                *self = Self::unsigned_digits();
+                return true;
+            }
             (b'e' | b'E', b'+' | b'-') => (),
             _ => return false,
         };
